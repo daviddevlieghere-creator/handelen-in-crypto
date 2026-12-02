@@ -122,6 +122,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;m
 tr.sep td{color:var(--mut);font-size:13px;font-weight:700;padding-top:16px}tr.ref td{color:var(--mut);font-style:italic}
 table.bench td{padding:6px 8px}table.bench tr.me td{font-weight:800;color:var(--ink)}
 @media(max-width:600px){.src{float:none;display:inline-block;margin:4px 0 0}}
+.own{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:-4px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid #3730a3;background:#1e1b4b55;font-size:14px}.own span{color:var(--mut)}.own b{text-align:right}
 .hide{display:none!important}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .8s ease-out}@keyframes fl{from{box-shadow:0 0 0 4px #6366f1aa}}}
 </style>
@@ -312,9 +313,12 @@ function newsHtml(M,s,extra){
  return M.N[s].items.map(m=>`<div class="news flash"><div class="k">${esc(m.k)} · stap ${s}<span class="src ${SRC[m.src]||''}">Bron: ${esc(m.src)}</span></div><h3>${esc(m.t)}</h3><p>${esc(m.x)}</p>
   ${m.flags?`<div class="flags"><b>Alarmsignalen die je had kunnen zien:</b><ul><li>Gegarandeerde winst (+1000%) bestaat niet.</li><li>Tijdsdruk: "alleen vandaag, nog 3 plaatsen vrij".</li><li>Een onbekende afzender in een privébericht.</li><li>Een verplicht minimumbedrag.</li><li>Je kon je munten niet meer verkopen.</li></ul></div>`:''}</div>`).join('')+
  (extra||[]).map(e=>`<div class="news extra"><div class="k">📣 Extra marktbericht van je leerkracht</div><h3>${esc(e)}</h3></div>`).join('')}
-function coinCard(c,M,s,inner){const p=M.P[s][c.id],rs=M.R[s][c.id],t=(p/c.start-1)*100;
+function coinCard(c,M,s,inner,own){const p=M.P[s][c.id],rs=M.R[s][c.id],t=(p/c.start-1)*100;
+ let mine='';if(own){const v=own.u*p,g=v-own.cost;
+  mine=own.u>1e-9?`<div class="own num"><span>Jouw rendement</span><b class="${cls(g)}">${arrow(g)}${eur(g)} (${pc(own.cost?g/own.cost*100:0)})</b><span>Gemiddelde aankoopkoers</span><b>${eur(own.cost/own.u)}</b></div>`
+   :`<div class="own"><span>Jouw rendement</span><b style="color:var(--mut);font-weight:600">Je hebt geen ${c.id}</b></div>`}
  return `<div class="card coin" style="--c:var(--${c.id})"><h3>${c.name} <span class="tag">${c.id}</span></h3><span class="risk">${c.risk}</span>
- <div class="px num"><span class="p">${eur(p)}</span><span>Stap: <b class="${cls(rs)}">${arrow(rs)}${pc(rs)}</b></span><span>Totaal: <b class="${cls(t)}">${arrow(t)}${pc(t)}</b></span></div>${inner||''}</div>`}
+ <div class="px num"><span class="p">${eur(p)}</span><span>Stap: <b class="${cls(rs)}">${arrow(rs)}${pc(rs)}</b></span>${own?'':`<span>Totaal: <b class="${cls(t)}">${arrow(t)}${pc(t)}</b></span>`}</div>${mine}${inner||''}</div>`}
 function histCard(c){const h=HIST[c.id];
  return `<div class="card coin" style="--c:var(--${c.id})"><h3>${c.name} <span class="tag">${c.id}</span></h3><span class="risk">${c.risk}</span><p class="note" style="margin:8px 0 0">${c.desc}</p>
  <div class="hs num"><span>Koers nu</span><b>${eur(c.start)}</b><span>Een jaar geleden</span><b>${eur(h.pr[0])}</b><span>Hoogste koers</span><b>${eur(h.hi)}</b><span>Laagste koers</span><b>${eur(h.lo)}</b>
@@ -431,15 +435,16 @@ async function studentJoin(){const code=clean($('#jc').value),team=$('#jt').valu
   await fb('PUT',SP(code)+'/teams/'+k,{name:team,dev:DEV,ready:-1,value:START_CASH});
   startStudent({code,team,key:k,solo:false,online:true},step);
  }catch(e){err.textContent='Geen verbinding met de klasserver. Probeer opnieuw.'}}
-function startStudent(o,step){const st={...o,step,cash:START_CASH,u:{SFC:0,NVC:0,RKM:0},log:[],locked:false,msgs:{}};store.set(KL,st);student(st)}
+function startStudent(o,step){const st={...o,step,cash:START_CASH,u:{SFC:0,NVC:0,RKM:0},cost:{SFC:0,NVC:0,RKM:0},log:[],locked:false,msgs:{}};store.set(KL,st);student(st)}
 function parseAmt(v){v=String(v).replace(/[€\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN}
 let moonTimer=null;
 function student(st){stopStreams();clearInterval(moonTimer);
  const M=buildMarket(st.code),s=st.step,P=M.P[Math.max(1,s)],save=()=>store.set(KL,st),live=st.online&&NET.on;
+ if(!st.cost)st.cost={SFC:0,NVC:0,RKM:0};
  const push=d=>{if(live&&st.key)fb('PATCH',SP(st.code)+'/teams/'+st.key,d).catch(()=>{})};
  // MoonToken: bedrog komt uit in de stap na het aanbod
  if(st.moonBuy&&s>M.moon&&!st.moonLost){st.moonLost=true;st.log.push({s:M.moon+1,t:'Verlies: oplichting',c:'MOON',u:st.moonBuy/0.5,p:0,a:st.moonBuy,f:0});save()}
- if(s===STEPS&&!st.done){COINS.forEach(c=>{const u=st.u[c.id];if(u>1e-9){const g=u*P[c.id],f=r2(g*FEE),a=r2(g-f);st.cash=r2(st.cash+a);st.log.push({s,t:'Slotverkoop',c:c.id,u,p:P[c.id],a,f});st.u[c.id]=0}});st.done=true;save()}
+ if(s===STEPS&&!st.done){COINS.forEach(c=>{const u=st.u[c.id];if(u>1e-9){const g=u*P[c.id],f=r2(g*FEE),a=r2(g-f);st.cash=r2(st.cash+a);st.log.push({s,t:'Slotverkoop',c:c.id,u,p:P[c.id],a,f});st.u[c.id]=0;st.cost[c.id]=0}});st.done=true;save()}
  if(s===STEPS)push({final:r2(st.cash),ready:STEPS,value:r2(st.cash)});
  const moonVal=st.moonBuy&&!st.moonLost?st.moonBuy:0;
  const coinVal=()=>COINS.reduce((t,c)=>t+st.u[c.id]*P[c.id],0);
@@ -466,7 +471,7 @@ function student(st){stopStreams();clearInterval(moonTimer);
  `<div class="g3">${COINS.map(c=>{const hv=st.u[c.id]*P[c.id];return coinCard(c,M,s,`<p class="note" style="margin:0 0 8px">${c.desc}</p><div class="hold num">In bezit: ${units(st.u[c.id])} ${c.id} = <b>${eur(hv)}</b></div>`+(locked?'':`<div class="trade"><input class="f num" inputmode="decimal" id="a-${c.id}" placeholder="Bedrag in €" aria-label="Bedrag in euro voor ${c.name}">
    <div class="qb"><span class="lbl">Kopen</span>${[25,50,100].map(q=>`<button class="btn ghost sm" data-q="b" data-c="${c.id}" data-p="${q}">${q===100?'MAX':q+'%'}</button>`).join('')}<button class="btn green sm" data-x="b" data-c="${c.id}">Koop €</button></div>
    <div class="qb"><span class="lbl">Verkopen</span>${[25,50,100].map(q=>`<button class="btn ghost sm" data-q="s" data-c="${c.id}" data-p="${q}" ${hv<.005?'disabled':''}>${q}%</button>`).join('')}<button class="btn red sm" data-x="s" data-c="${c.id}" ${hv<.005?'disabled':''}>Verkoop €</button></div>
-   <p class="err" id="e-${c.id}" style="font-size:14px;min-height:0;margin:0"></p><p class="note" style="margin:0;font-size:13px">Transactiekosten: 0,5% per aan- of verkoop.</p></div>`))}).join('')}
+   <p class="err" id="e-${c.id}" style="font-size:14px;min-height:0;margin:0"></p><p class="note" style="margin:0;font-size:13px">Transactiekosten: 0,5% per aan- of verkoop.</p></div>`),{u:st.u[c.id],cost:st.cost[c.id]})}).join('')}
   ${moonVal?`<div class="card coin" style="--c:#a855f7"><h3>MoonToken <span class="tag">MOON</span></h3><span class="risk">Presale</span><div class="px num"><span class="p">Koers volgt</span><span>Ingelegd: <b>${eur(moonVal)}</b></span></div>
    <div class="hold num">In bezit: ${units(moonVal/0.5)} MOON</div><button class="btn ghost sm" disabled style="width:100%">Verkopen niet mogelijk tijdens presale</button></div>`:''}</div>
  ${s<STEPS?(st.locked?`<div class="lock"><h2 style="font-size:20px">✅ Je keuze voor stap ${s} is bevestigd</h2>${codeBox(s+1)}</div>`
@@ -483,9 +488,9 @@ function student(st){stopStreams();clearInterval(moonTimer);
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,amt=parseAmt($('#a-'+c).value),err=$('#e-'+c);
   if(!(amt>0)){err.textContent='Vul eerst een bedrag in of kies een snelknop.';return}
   if(b.dataset.x==='b'){if(amt>st.cash+.005){err.textContent='Zoveel cash heb je niet.';return}
-   const a=r2(Math.min(amt,st.cash)),f=r2(a*FEE),u=(a-f)/P[c];st.u[c]+=u;st.cash=r2(st.cash-a);st.log.push({s,t:'Koop',c,u,p:P[c],a,f})}
+   const a=r2(Math.min(amt,st.cash)),f=r2(a*FEE),u=(a-f)/P[c];st.u[c]+=u;st.cost[c]+=a;st.cash=r2(st.cash-a);st.log.push({s,t:'Koop',c,u,p:P[c],a,f})}
   else{const val=st.u[c]*P[c];if(amt>val+.005){err.textContent='Zoveel '+c+' heb je niet.';return}
-   let u,g;if(amt>=val-.005){u=st.u[c];g=val;st.u[c]=0}else{g=amt;u=g/P[c];st.u[c]-=u}const f=r2(g*FEE),a=r2(g-f);st.cash=r2(st.cash+a);st.log.push({s,t:'Verkoop',c,u,p:P[c],a,f})}
+   let u,g;if(amt>=val-.005){u=st.u[c];g=val;st.u[c]=0;st.cost[c]=0}else{g=amt;u=g/P[c];st.cost[c]*=1-u/st.u[c];st.u[c]-=u}const f=r2(g*FEE),a=r2(g-f);st.cash=r2(st.cash+a);st.log.push({s,t:'Verkoop',c,u,p:P[c],a,f})}
   save();student(st)});
  if($('#ok'))$('#ok').onclick=()=>{st.locked=true;save();push({ready:s,value:r2(tval())});student(st)};
  const tval=()=>st.cash+coinVal()+(st.moonBuy&&!st.moonLost?st.moonBuy:0);
