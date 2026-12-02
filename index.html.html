@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handelen in crypto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: donker handelsplatform, zoals de vorige versie van het spel
+   IDEA: een trading-app: donkere panelen, gekleurde badges, live-indicator
+   PICTURE: muntkaarten, koersgrafiek en live klasstatus
+   COLOUR and TYPE: nachtblauw met amber (leerkracht), blauw (leerling), groen (live); Plus Jakarta Sans + JetBrains Mono
+   LAYOUT: vaste topbalk, gecentreerde titel, kaarten in een raster dat op smartphone stapelt */
+:root{color-scheme:dark;--bg:#080c16;--top:#0d1424;--card:#0f172a;--card2:#0b1222;--line:#1e293b;--line2:#334155;
+--ink:#f1f5f9;--mut:#94a3b8;--dim:#64748b;--amber:#d97706;--amberT:#fbbf24;--blue:#2563eb;--blueT:#60a5fa;--indigo:#6366f1;
+--green:#4ade80;--up:#22c55e;--down:#f87171;--SFC:#3b82f6;--NVC:#f97316;--RKM:#14b8a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.mono,.code{font-family:"JetBrains Mono",ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.topbar{background:var(--top);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.topbar .in{max-width:1400px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#6366f1);display:grid;place-items:center;flex:none;box-shadow:0 6px 20px #4f46e540}
+.brand b{font-size:21px;font-weight:800;letter-spacing:-.02em}.brand small{display:block;color:var(--mut);font-size:14px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:7px;border:1px solid;vertical-align:middle}
+.b-blue{color:var(--blueT);background:#172554;border-color:#1e40af}.b-amber{color:var(--amberT);background:#2a1a05;border-color:#92400e}
+.b-green{color:var(--green);background:#052e16;border-color:#166534}.b-red{color:#fca5a5;background:#3b0a0a;border-color:#991b1b}
+.b-up{letter-spacing:.06em;text-transform:uppercase;font-size:13px;padding:5px 12px}
+.topbar .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wrap{max-width:1400px;margin:0 auto;padding:18px max(3vw,14px) 48px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:5px 16px;border-radius:99px;border:1px solid}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.hero{text-align:center;margin:0 auto 34px;max-width:860px}
+h1{font-size:clamp(32px,4.6vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:14px 0 14px}
+.hero p{color:var(--mut);font-size:clamp(16px,1.6vw,20px);margin:0}.hero p b{color:var(--ink)}
+h2{font-size:clamp(20px,2vw,26px);font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+h3{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.2vw,30px)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;max-width:1280px;margin:0 auto}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g3{grid-template-columns:minmax(0,1fr);gap:16px}}
+.ico{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;border:1px solid}
+.ico.a{background:#2a1a05;border-color:#78350f;color:var(--amberT)}.ico.b{background:#172554;border-color:#1e3a8a;color:var(--blueT)}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.lead{color:var(--mut);margin:0 0 22px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:30px}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+.lb{display:block;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+input.f,select.f{width:100%;min-height:52px;padding:10px 16px;background:#070b14;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:inherit;font-size:17px}
+input.code{text-transform:uppercase;letter-spacing:.12em}input.code::placeholder{letter-spacing:.08em}
+input.f::placeholder{color:var(--dim)}
+.btn{min-height:46px;padding:9px 18px;border-radius:12px;border:1px solid transparent;font:inherit;font-weight:700;font-size:16px;cursor:pointer;color:#fff;background:var(--line2);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.amber{background:var(--amber);box-shadow:0 8px 24px #d9770633}.btn.blue{background:var(--blue);box-shadow:0 8px 24px #2563eb33}
+.btn.green{background:#16a34a}.btn.red{background:#dc2626}.btn.ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+.btn.wide{width:100%;min-height:60px;font-size:18px}.btn.sm{min-height:38px;padding:5px 11px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.f:focus-visible,.fbar button:focus-visible{outline:3px solid var(--blueT);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.solo{max-width:1280px;margin:30px auto 0;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.solo p{margin:0;color:var(--mut)}
+.err{color:var(--down);font-weight:600;min-height:1.4em;margin:10px 0 0;font-size:15px}
+.note{color:var(--mut);font-size:14px}
+/* spelscherm */
+.gh{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.stepbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 18px;text-align:center}
+.stepbox small{display:block;color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.stepbox b{font-size:32px;font-weight:800}.stepbox b span{color:var(--dim);font-size:.55em}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--indigo),var(--blueT));border-radius:99px}
+.news{background:linear-gradient(135deg,#1e1b4b,#0f172a);border:1px solid #3730a3;border-radius:16px;padding:16px 20px;margin-bottom:12px}
+.news .k{font-size:14px;font-weight:700;color:#a5b4fc}.news h3{font-size:clamp(19px,2.2vw,26px);font-weight:800;letter-spacing:-.02em;margin:2px 0 4px;line-height:1.2}.news p{margin:0;color:#cbd5e1}
+.news.extra{background:linear-gradient(135deg,#2a1a05,#0f172a);border-color:#92400e}.news.extra .k{color:var(--amberT)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.kpis>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.kpis small{display:block;color:var(--mut);font-size:13px;font-weight:600}.kpis b{font-size:clamp(18px,2.2vw,25px);font-weight:800}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.coin{border-top:4px solid var(--c)}.coin h3{font-size:19px;font-weight:800}.tag{color:var(--mut);font-size:13px;font-weight:600}
+.risk{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:6px;margin-top:6px;background:#1e293b;color:#cbd5e1}
+.px{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+.px .p{grid-column:1/-1;font-size:28px;font-weight:800}.px span{font-size:14px;color:var(--mut)}.px span b{font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}
+.hold{font-size:14px;color:var(--mut);margin-bottom:10px}.hold b{color:var(--ink)}
+.trade{display:grid;gap:8px}.qb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.qb .lbl{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.qb .btn{padding-inline:4px;white-space:nowrap;font-size:13px}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.fbar button{min-height:36px;padding:4px 14px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.fbar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:#020617;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:13px;display:none;z-index:2}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:13px}.r{text-align:right}
+.scroll{overflow-x:auto}
+.lock{border:1px dashed var(--line2);background:var(--card2);border-radius:14px;padding:16px;margin:16px 0}
+.teams{display:grid;gap:6px;margin-top:10px;max-height:420px;overflow:auto}
+.team{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.team .x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:18px;min-width:32px;min-height:32px;border-radius:8px}.team .x:hover{color:var(--down)}
+.big{font-weight:800;letter-spacing:.06em;line-height:1}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:16px 0}
+.podium>div{background:var(--card2);border:1px solid var(--line);border-radius:14px 14px 0 0;text-align:center;padding:12px 8px}
+.podium .p1{min-height:200px;border-top:5px solid #facc15}.podium .p2{min-height:160px;border-top:5px solid #cbd5e1}.podium .p3{min-height:130px;border-top:5px solid #d97706}
+.podium b{display:block;font-size:clamp(16px,2vw,21px)}.podium .pl{font-size:36px;font-weight:800}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;margin-top:8px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.open{display:flex}.modal .box{background:var(--card);border:1px solid var(--line2);border-radius:18px;max-width:500px;width:100%;padding:24px}
+.modal p{color:#cbd5e1}
+.src{float:right;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid;margin-left:8px}
+.s-off{color:#86efac;border-color:#166534;background:#052e16}.s-med{color:#93c5fd;border-color:#1e40af;background:#172554}.s-rum{color:#fcd34d;border-color:#92400e;background:#2a1a05}
+.s-inf{color:#f9a8d4;border-color:#9d174d;background:#3b0a24}.s-dm{color:#fca5a5;border-color:#991b1b;background:#3b0a0a}.s-beurs{color:#cbd5e1;border-color:#334155;background:#0f172a}
+.flags{margin-top:12px;background:#0b1222;border:1px solid #991b1b;border-radius:12px;padding:10px 14px}.flags ul{margin:6px 0 0;padding-left:20px;color:#fecaca}
+.hs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:12px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.hs span{color:var(--mut)}.hs b{text-align:right}
+.moonov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:8}.moonov.open{display:flex}
+.dm{background:#111827;border:1px solid #4b5563;border-radius:20px;max-width:440px;width:100%;padding:18px;box-shadow:0 20px 60px #000a}
+.dmh{display:flex;gap:12px;align-items:center;margin-bottom:12px}.dmh small{display:block;color:var(--mut);font-size:13px}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ec4899);display:grid;place-items:center;font-weight:800;flex:none}
+.vf{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3b82f6;color:#fff;font-size:11px}
+.bubble{background:#1f2937;border-radius:4px 18px 18px 18px;padding:12px 14px}.bubble p{margin:0 0 8px}.bubble p:last-child{margin:0}
+.cd{margin:12px 0;padding:8px 12px;border-radius:10px;background:#3b0a0a;color:#fca5a5;font-weight:600;text-align:center}
+.dmact{display:grid;gap:8px;margin-top:12px}
+.moonbar{position:sticky;top:76px;z-index:4;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(90deg,#7c3aed,#db2777);border-radius:14px;padding:10px 16px;margin-bottom:14px;font-weight:600}
+.moonbar .btn{background:#fff;color:#111}
+tr.sep td{color:var(--mut);font-size:13px;font-weight:700;padding-top:16px}tr.ref td{color:var(--mut);font-style:italic}
+table.bench td{padding:6px 8px}table.bench tr.me td{font-weight:800;color:var(--ink)}
+@media(max-width:600px){.src{float:none;display:inline-block;margin:4px 0 0}}
+.hide{display:none!important}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .8s ease-out}@keyframes fl{from{box-shadow:0 0 0 4px #6366f1aa}}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+<div class="brand"><b>Handelen in crypto</b> <span class="badge b-blue" id="modeBadge">Klasmodus</span><small id="topSub">Kies je rol om een spelsessie te starten of deel te nemen</small></div><div class="right" id="topRight"></div></div></div>
+<div class="wrap" id="app"><p class="note">Het spel wordt geladen…</p></div>
+<div class="moonov" id="moonov"></div>
+<div class="modal" id="modal"><div class="box" role="dialog" aria-modal="true"><h2 id="mT"></h2><div id="mB"></div><div class="row" id="mA" style="margin-top:18px;justify-content:flex-end"></div></div></div>
+<script>
+{
+// ============================================================
+//  INSTELLING: URL van je Firebase Realtime Database.
+//  Leeg laten = spelen zonder verbinding (met stapcodes en eindcodes).
+const FIREBASE_URL = 'https://handelen-in-crypto-default-rtdb.europe-west1.firebasedatabase.app';
+// ============================================================
+
+const START_CASH=10000, STEPS=20, FEE=0.005, MOON_MIN=500, MOON_MS=120000;
+const COINS=[
+ {id:'SFC',name:'SafeCoin',start:100,band:[5,15],risk:'Laag risico · Stabiel',desc:'Gevestigde betaalmunt met brede ondersteuning door banken en grote bedrijven.'},
+ {id:'NVC',name:'NovaChain',start:50,band:[10,25],risk:'Gemiddeld risico · Groei',desc:'Innovatief technologie- en smart-contractplatform voor zakelijke toepassingen.'},
+ {id:'RKM',name:'RocketMeme',start:10,band:[8,32],risk:'Hoog risico · Speculatief',desc:'Hype- en communitymunt die sterk reageert op trends op sociale media.'}];
+const SCEN={V:{name:'Volatiele markt',ic:'⚡',pUp:.54},B:{name:'Bull market',ic:'📈',pUp:.66},R:{name:'Bear market',ic:'📉',pUp:.34}};
+const SK=['V','B','R'], AL='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const KS='hic2-teacher', KL='hic2-student';
+
+// ---------- hulpfuncties ----------
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EUR=new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR'});const eur=v=>EUR.format(v);
+const pc=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1).replace('.',',')+'%';
+const cls=v=>v>0.0001?'up':v<-0.0001?'down':'';const arrow=v=>v>0.0001?'▲ ':v<-0.0001?'▼ ':'';
+const r2=v=>Math.round(v*100)/100;const units=v=>v.toLocaleString('nl-BE',{maximumFractionDigits:4});
+function hash(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0))}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const toB32=(n,len)=>{let s='';for(let i=0;i<len;i++){s=AL[n%32]+s;n=Math.floor(n/32)}return s};
+const fromB32=s=>{let n=0;for(const ch of s){const i=AL.indexOf(ch);if(i<0)return -1;n=n*32+i}return n};
+const clean=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+const normTeam=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');
+const teamKey=t=>normTeam(t).replace(/[^a-z0-9_-]/g,'_').slice(0,40)||'team';
+const scenOf=code=>SK[hash('scen|'+code)%3];
+function newCode(sc){for(;;){let c='';for(let i=0;i<4;i++)c+=AL[Math.floor(Math.random()*32)];if(scenOf(c)===sc)return c}}
+const stepCode=(code,s)=>toB32(hash('step|'+code+'|'+s)%32768,3);
+const M7=32**7;
+function endCode(code,team,value){const V=Math.max(0,Math.round(value));const chk=hash('end|'+code+'|'+normTeam(team)+'|'+V)%1000;const s=toB32((V*1000+chk+hash('mask|'+code)%M7)%M7,7);return s.slice(0,3)+'-'+s.slice(3)}
+function readEnd(code,team,str){const s=clean(str);if(s.length!==7)return null;let n=fromB32(s);if(n<0)return null;n=(n-hash('mask|'+code)%M7+M7)%M7;const V=Math.floor(n/1000);return hash('end|'+code+'|'+normTeam(team)+'|'+V)%1000===n%1000?V:null}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DEV=store.get('hic-dev')||(()=>{const d=Math.random().toString(36).slice(2,10);store.set('hic-dev',d);return d})();
+
+// ---------- Firebase (REST + live stream, geen account voor leerlingen) ----------
+const FB=String(store.get('hic-fb')||FIREBASE_URL||'').trim().replace(/\/+$/,'');
+const NET={on:false,live:false};let streams=[];
+async function fb(method,path,body){const r=await fetch(FB+path+'.json',{method,body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function setAt(root,path,val){const parts=path.split('/').filter(Boolean);if(!parts.length)return val;if(!root||typeof root!=='object')root={};let o=root;for(let i=0;i<parts.length-1;i++){if(!o[parts[i]]||typeof o[parts[i]]!=='object')o[parts[i]]={};o=o[parts[i]]}const k=parts[parts.length-1];if(val===null)delete o[k];else o[k]=val;return root}
+function listen(path,cb){let root=null;const es=new EventSource(FB+path+'.json');
+ es.addEventListener('put',e=>{const d=JSON.parse(e.data);root=setAt(root,d.path,d.data);cb(root)});
+ es.addEventListener('patch',e=>{const d=JSON.parse(e.data);for(const k in d.data)root=setAt(root,d.path.replace(/\/$/,'')+'/'+k,d.data[k]);cb(root)});
+ es.onopen=()=>netState(true);es.onerror=()=>netState(false);streams.push(es);return es}
+function stopStreams(){streams.forEach(s=>s.close());streams=[]}
+function netState(ok){NET.live=ok;const p=$('#netPill');if(p)p.outerHTML=pillHtml()}
+function pillHtml(){if(!NET.on)return `<span class="pill b-amber" id="netPill"><i></i>Zonder verbinding: werken met stapcodes</span>`;
+ return NET.live?`<span class="pill b-green" id="netPill"><i></i>Live klas-synchronisatie actief</span>`:`<span class="pill b-red" id="netPill"><i></i>Verbinding even weg · stapcodes werken nog</span>`}
+async function ping(){if(!FB)return false;try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const r=await fetch(FB+'/hic/ping.json',{signal:c.signal});return r.ok}catch(e){return false}}
+const SP=code=>'/hic/sessions/'+code;
+
+// ---------- koersverloop van het voorbije jaar (marktverkenning) ----------
+const HIST=(()=>{const r=rng(hash('history-v1'));
+ const K={SFC:[[0,0],[10,3],[20,1],[30,6],[40,8],[52,12]],
+  NVC:[[0,0],[8,15],[14,-5],[24,25],[30,10],[40,45],[46,28],[52,40]],
+  RKM:[[0,0],[6,-20],[12,40],[18,250],[22,60],[26,-10],[32,30],[38,-30],[46,20],[52,5]]},NZ={SFC:1,NVC:3.5,RKM:9};
+ const out={};COINS.forEach(c=>{const k=K[c.id],v=[];
+  for(let w=0;w<=52;w++){let j=0;while(k[j+1][0]<w)j++;const[a,av]=k[j],[b,bv]=k[j+1],f=(w-a)/(b-a);
+   let x=Math.exp(Math.log(1+av/100)*(1-f)+Math.log(1+bv/100)*f);if(w>0&&w<52)x*=1+(r()*2-1)*NZ[c.id]/100;v.push((x-1)*100)}
+  const end=1+v[52]/100,pr=v.map(p=>r2(c.start*(1+p/100)/end));let drop=0,hi=0,lo=1e9;
+  pr.forEach((p,i)=>{hi=Math.max(hi,p);lo=Math.min(lo,p);if(i)drop=Math.min(drop,(p/pr[i-1]-1)*100)});
+  out[c.id]={pct:v,pr,hi,lo,drop,year:v[52]}});return out})();
+
+// ---------- markt: identiek op elk toestel dankzij de sessiecode ----------
+function buildMarket(code){
+ const sk=scenOf(code),sc=SCEN[sk],r=rng(hash('mkt|'+code)),V=sk==='V';
+ const rate=sk==='B'?'down':sk==='R'?'up':(r()<.5?'down':'up');
+ const nova=r()<(sk==='B'?.7:sk==='R'?.35:.5)?'ok':'flop';
+ const pay=r()<(sk==='R'?.4:.75)?'ja':'nee';
+ const cy=V?['SFC','NVC','RKM'][Math.floor(r()*3)]:null;
+ const CY={SFC:{t:'Cyberaanval op SafeCoin: hackers kraken de betaalsystemen',x:'Klanten kunnen tijdelijk niet betalen met SafeCoin. Beleggers vluchten naar andere munten.',fx:{SFC:-15,NVC:7,RKM:9}},
+  NVC:{t:'Cyberaanval op NovaChain: hackers leggen het platform plat',x:'Bedrijven kunnen het NovaChain-platform niet meer gebruiken. Beleggers vluchten naar andere munten.',fx:{SFC:5,NVC:-22,RKM:9}},
+  RKM:{t:'Cyberaanval op RocketMeme: hackers stelen munten uit duizenden digitale portemonnees',x:'Het vertrouwen in RocketMeme krijgt een flinke deuk. Beleggers vluchten naar andere munten.',fx:{SFC:5,NVC:7,RKM:-28}},
+  ALL:{t:'Cyberaanval op internationaal handelsplatform',x:'Hackers leggen een groot handelsplatform plat. Beleggers raken in paniek en verkopen.',fx:{SFC:-7,NVC:-15,RKM:-22}}};
+ const I={
+  start:{k:'📈 Start',src:'Beurs',t:'De markt gaat open',x:'Je start met € 10.000. Kies hoe je je geld verdeelt. Cash houden mag ook. Elke aan- of verkoop kost 0,5% transactiekosten.'},
+  day:{k:'📊 Handelsdag',src:'Marktoverzicht',t:'Gewone handelsdag',x:'Geen groot nieuws. De koersen bewegen op vraag en aanbod.'},
+  euV:{k:'🔮 Vooruitblik',src:'Nieuwsmedia',t:'Morgen vergadert de Europese Unie over strengere regels voor cryptomunten',x:'Experts verwachten dat vooral speculatieve munten geraakt kunnen worden.'},
+  euE:{k:'📰 Nieuws',src:'Officieel',t:'EU kondigt strengere regels voor cryptomunten aan',x:'Hype-munten krijgen het moeilijk. Banken zien SafeCoin als een veilige keuze.',fx:{SFC:6,NVC:-12,RKM:-25}},
+  cy:{k:'⚡ Onverwachte schok',src:'Nieuwsmedia',...CY[cy||'ALL']},
+  rateV:{k:'🔮 Vooruitblik',src:'Nieuwsmedia',t:'Morgen maakt de Centrale Bank haar rentebesluit bekend',x:'Een lagere rente maakt beleggen aantrekkelijker. Een hogere rente doet het omgekeerde.'},
+  rateE:rate==='down'?{k:'📰 Nieuws',src:'Officieel',t:'Centrale Bank verlaagt de rente',x:'Sparen levert minder op, dus zoeken beleggers rendement in crypto.',fx:{SFC:8,NVC:15,RKM:25}}
+                     :{k:'📰 Nieuws',src:'Officieel',t:'Centrale Bank verhoogt de rente',x:'Sparen wordt weer interessant. Beleggers halen geld uit crypto.',fx:{SFC:-6,NVC:-14,RKM:-25}},
+  pump:{k:'🚀 Influencer',src:'Influencer',t:'Bekende tech-influencer prijst RocketMeme de hemel in',x:V?'Een filmpje met miljoenen views zegt dat RKM "naar de maan" gaat. Mensen verkopen andere munten om RocketMeme te kopen.':'Een filmpje met miljoenen views zegt dat RKM "naar de maan" gaat. Iedereen koopt.',fx:V?{SFC:-3,NVC:-4,RKM:60}:{RKM:60}},
+  dump:{k:'💥 Influencer',src:'Nieuwsmedia',t:'Influencer blijkt al zijn RocketMeme verkocht te hebben',x:V?'Hij kocht vroeg, liet de koers stijgen en verkocht gisteren alles. Beleggers grijpen terug naar andere munten.':'Hij kocht vroeg, liet de koers stijgen en verkocht gisteren alles. Wie laat instapte, verliest.',fx:V?{SFC:4,NVC:6,RKM:-50}:{RKM:-50}},
+  rum:{k:'🗞️ Gerucht',src:'Gerucht',t:'Er circuleren berichten dat de makers van SafeCoin de munt definitief willen schrappen',x:'Beleggers verkopen SafeCoin en zoeken hun heil bij andere munten.',fx:{SFC:-10,NVC:8,RKM:12},exact:true},
+  deny:{k:'📰 Nieuws',src:'Officieel',t:'Makers van SafeCoin formeel: "We schrappen niets!"',x:'Het gerucht blijkt valse berichtgeving. Wie gisteren in paniek verkocht, heeft het nakijken.',fx:{SFC:11},exact:true},
+  novaV:{k:'🔮 Vooruitblik',src:'Officieel',t:'Morgen stelt NovaChain een samenwerking met een grote autobouwer voor',x:'De verwachtingen zijn hoog. Valt de aankondiging mee of tegen?'},
+  novaE:nova==='ok'?{k:'📰 Nieuws',src:'Officieel',t:'NovaChain sluit miljoenendeal met autobouwer',x:'Alle nieuwe wagens krijgen software op het NovaChain-platform.',fx:{NVC:25}}
+                   :{k:'📰 Nieuws',src:'Officieel',t:'Presentatie van NovaChain stelt teleur',x:'Het blijkt om een klein testproject te gaan. Beleggers hadden meer verwacht.',fx:{NVC:-20}},
+  pres:{k:'⚡ Onverwachte schok',src:'Nieuwsmedia',t:'Onverwachte uitspraak van de president doet de markt opschrikken',x:'De president noemt cryptomunten "gevaarlijk speelgoed" en dreigt met strengere controles.',fx:{SFC:-5,NVC:-12,RKM:-20}},
+  supV:{k:'🔮 Vooruitblik',src:'Nieuwsmedia',t:'Morgen beslist een grote supermarktketen of klanten met SafeCoin mogen betalen',x:'Een ja zou een grote stap zijn voor SafeCoin.'},
+  supE:pay==='ja'?{k:'📰 Nieuws',src:'Officieel',t:'Supermarktketen aanvaardt SafeCoin',x:V?'Vanaf volgende maand kan je aan de kassa met SafeCoin betalen. NovaChain grijpt naast een grote klant.':'Vanaf volgende maand kan je aan de kassa met SafeCoin betalen.',fx:V?{SFC:12,NVC:-4}:{SFC:12,NVC:4}}
+   :V?{k:'📰 Nieuws',src:'Officieel',t:'Supermarktketen kiest niet voor SafeCoin, maar voor NovaChain',x:'Klanten gaan betalen via het betaalsysteem van NovaChain. SafeCoin grijpt naast een grote klant.',fx:{SFC:-9,NVC:12}}
+   :{k:'📰 Nieuws',src:'Officieel',t:'Supermarktketen zegt nee tegen SafeCoin',x:'De keten vindt de risico\'s voorlopig te groot.',fx:{SFC:-9}},
+  moonR:{k:'⚡ Oplichting',src:'Nieuwsmedia',t:'MoonToken blijkt oplichting',x:'De website van MoonToken is offline en de makers zijn verdwenen met het geld van iedereen die instapte.',flags:true},
+  last:{k:'⚠️ Laatste ronde',src:'Beurs',t:'Dit is de laatste handelsronde',x:'In de volgende stap worden alle munten automatisch verkocht tegen de slotkoers (met 0,5% transactiekosten).'},
+  end:{k:'🔔 Slotbel',src:'Beurs',t:'Verplichte verkoop: alle munten zijn verkocht',x:'Alles is verkocht tegen de slotkoers. Bekijk het eindresultaat.'}};
+ // --- volgorde van de nieuwsblokken: per sessie anders ---
+ const blocks=[[I.euV,I.euE],[I.cy],[I.rateV,I.rateE],[I.pump,I.dump],[I.novaV,I.novaE],[I.pres],[I.supV,I.supE],['MOON',I.moonR]];
+ if(V)blocks.push([I.rum,I.deny]);
+ const L=rng(hash('lay|'+code)),SLOTS=STEPS-3,noFx=it=>it!=='MOON'&&!it.fx;
+ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(L()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ let lay=null;
+ for(let at=0;at<2000&&!lay;at++){
+  const ord=shuffle(blocks),total=ord.reduce((t,b)=>t+b.length,0),need=Math.max(0,total-(SLOTS-3));
+  const elig=[];for(let b=1;b<ord.length;b++){const prev=ord[b-1][ord[b-1].length-1],first=ord[b][0];if(first!=='MOON'&&prev!=='MOON'&&(noFx(first)||noFx(prev)))elig.push(b)}
+  if(elig.length<need)continue;const merge=new Set(shuffle(elig).slice(0,need));
+  const steps=[],starts=[];ord.forEach((blk,b)=>blk.forEach((it,i)=>{if(i===0&&merge.has(b))steps[steps.length-1].push(it);else{if(i===0)starts.push(steps.length);steps.push([it])}}));
+  if(steps.length>SLOTS||steps.some(x=>x.length>2))continue;starts.push(steps.length);
+  const pos=[];for(let g=0;g<SLOTS-steps.length;g++)pos.push(starts[Math.floor(L()*starts.length)]);
+  pos.sort((a,b)=>b-a).forEach(p=>steps.splice(p,0,[I.day]));
+  const mi=steps.findIndex(s=>s[0]==='MOON'),ms=mi+2;if(ms<4||ms>STEPS-3)continue;
+  lay=steps}
+ const N={1:{items:[I.start]},19:{items:[I.last]},20:{items:[I.end]}};let moon=0;
+ lay.forEach((items,i)=>{const s=i+2;if(items[0]==='MOON'){moon=s;N[s]={items:[I.day],moon:true};return}
+  const fx={};let exact=false;items.forEach(it=>{if(it.fx)Object.assign(fx,it.fx);if(it.exact)exact=true});N[s]={items,fx:Object.keys(fx).length?fx:null,exact}});
+ // --- koersen ---
+ const VB={SFC:[1,6],NVC:[3,12],RKM:[5,25]},VP={SFC:.48,NVC:.65,RKM:.78};
+ const P=[null,{}],R=[null,{SFC:0,NVC:0,RKM:0}];COINS.forEach(c=>P[1][c.id]=c.start);
+ for(let s=2;s<=STEPS;s++){P[s]={};R[s]={};const fx=N[s].fx||{};
+  COINS.forEach(c=>{const b=V?VB[c.id]:c.band,m=b[0]+r()*(b[1]-b[0]),lvl=P[s-1][c.id]/c.start;
+   let pu=V?VP[c.id]:sc.pUp+(c.id==='RKM'?.05:0);if(V){if(lvl<.6)pu+=.15;else if(lvl>1.8)pu-=.15}  // bodem en plafond
+   const up=r()<pu,noise=r()*4-2;
+   let ret=c.id in fx?fx[c.id]+(Math.abs(fx[c.id])>=50||N[s].exact?0:noise):(V&&N[s].fx?noise*1.5:(up?m:-m));ret=Math.max(-50,Math.min(60,ret));
+   P[s][c.id]=Math.max(0.01,r2(P[s-1][c.id]*(1+ret/100)));R[s][c.id]=(P[s][c.id]/P[s-1][c.id]-1)*100})}
+ const spread=COINS.reduce((t,c)=>t+(START_CASH/3)*(1-FEE)/P[1][c.id]*P[STEPS][c.id]*(1-FEE),0);
+ return{code,sk,P,R,N,moon,bench:{niets:START_CASH,spread:r2(spread)}};
+}
+
+// ---------- modal ----------
+function modal(title,html,actions){$('#mT').textContent=title;$('#mB').innerHTML=html;const a=$('#mA');a.innerHTML='';
+ actions.forEach(([lbl,cl,fn])=>{const b=document.createElement('button');b.className='btn '+(cl||'');b.textContent=lbl;b.onclick=()=>{$('#modal').classList.remove('open');fn&&fn()};a.appendChild(b)});
+ $('#modal').classList.add('open');a.lastChild&&a.lastChild.focus()}
+function top(sub,badge,right){$('#topSub').textContent=sub;$('#modeBadge').textContent=badge;$('#topRight').innerHTML=right||''}
+
+// ---------- grafieken ----------
+const chartState={filter:'ALL'};let ro=null;
+function chartBlock(title){return `<div class="card"><h2>${title||'Koersverloop t.o.v. startkoers'}</h2>
+ <div class="fbar" role="group" aria-label="Munten filteren">${['ALL',...COINS.map(c=>c.id)].map(id=>`<button data-f="${id}" aria-pressed="${chartState.filter===id}">${id==='ALL'?'Alle':`<span class="dot" style="background:var(--${id})"></span>${id}`}</button>`).join('')}</div>
+ <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Lijngrafiek van het koersverloop"></svg><div class="tip" id="tip"></div></div></div>`}
+function lineChart(cfg){
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{chartState.filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===chartState.filter));draw()});
+ const svg=$('#chart'),fig=$('#fig'),tip=$('#tip'),n=cfg.n,up=cfg.upto;const shown=()=>COINS.filter(c=>chartState.filter==='ALL'||chartState.filter===c.id);let geo=null;
+ function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const narrow=W<520,Lm=narrow?44:56,Rm=narrow?40:56,T=14,B=30,pw=W-Lm-Rm,ph=H-T-B;
+  let lo=0,hi=0;shown().forEach(c=>{for(let i=0;i<=up;i++){lo=Math.min(lo,cfg.val(c,i));hi=Math.max(hi,cfg.val(c,i))}});
+  if(hi-lo<20){hi+=10;lo-=10}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const x=i=>Lm+i/(n-1)*pw,y=v=>T+(hi-v)/(hi-lo)*ph;const span=hi-lo,st=[5,10,20,25,50,100,200,500].find(t=>span/t<=(narrow?4:6))||1000;
+  let g='';for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)g+=`<line x1="${Lm}" x2="${Lm+pw}" y1="${y(t)}" y2="${y(t)}" stroke="${t===0?'#64748b':'#1e293b'}" stroke-width="${t===0?1.5:1}"/><text x="${Lm-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="#94a3b8">${t>0?'+':''}${t}%</text>`;
+  for(let i=0;i<n;i++){const l=cfg.xlab(i,narrow);if(l)g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#94a3b8">${l}</text>`}
+  if(up<n-1)g+=`<rect x="${x(up)}" y="${T}" width="${Math.max(0,Lm+pw-x(up))}" height="${ph}" fill="#0b1222" opacity=".8"/>`;
+  shown().forEach(c=>{const pts=[];for(let i=0;i<=up;i++)pts.push(x(i).toFixed(1)+','+y(cfg.val(c,i)).toFixed(1));
+   g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--${c.id})" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(up)}" cy="${y(cfg.val(c,up))}" r="4.5" fill="var(--${c.id})" stroke="#0f172a" stroke-width="2"/>`});
+  const labs=shown().map(c=>({id:c.id,y:y(cfg.val(c,up))+4})).sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<14)labs[i].y=labs[i-1].y+14;
+  labs.forEach(l=>g+=`<text x="${x(up)+8}" y="${l.y}" font-size="12" font-weight="700" fill="#f1f5f9">${l.id}</text>`);
+  g+=`<line id="xh" y1="${T}" y2="${T+ph}" stroke="#94a3b8" stroke-dasharray="3 3" visibility="hidden"/>`;svg.innerHTML=g;geo={x,Lm,pw}}
+ function hover(e){if(!geo)return;const rc=svg.getBoundingClientRect(),i=Math.round((e.clientX-rc.left-geo.Lm)/geo.pw*(n-1)),xh=svg.querySelector('#xh');
+  if(i<0||i>up){tip.style.display='none';xh&&xh.setAttribute('visibility','hidden');return}
+  xh.setAttribute('x1',geo.x(i));xh.setAttribute('x2',geo.x(i));xh.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${cfg.tipTitle(i)}</b><br>`+shown().map(c=>`<span class="dot" style="background:var(--${c.id})"></span>${c.id} <span class="num">${eur(cfg.price(c,i))} · ${pc(cfg.val(c,i))}</span>`).join('<br>');
+  tip.style.display='block';tip.style.left=Math.min(Math.max(0,geo.x(i)+12),rc.width-tip.offsetWidth)+'px';tip.style.top='8px'}
+ svg.onmousemove=hover;svg.onmouseleave=()=>{tip.style.display='none'};svg.ontouchstart=e=>hover(e.touches[0]);
+ if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(fig);draw()}
+const mountChart=(M,upto)=>lineChart({n:STEPS,upto:upto-1,val:(c,i)=>(M.P[i+1][c.id]/c.start-1)*100,price:(c,i)=>M.P[i+1][c.id],tipTitle:i=>'Stap '+(i+1),
+ xlab:(i,nw)=>{const s=i+1;return(!nw||(s%2===1&&s!==STEPS-1)||s===STEPS)?String(s):null}});
+const mountHist=()=>lineChart({n:53,upto:52,val:(c,i)=>HIST[c.id].pct[i],price:(c,i)=>HIST[c.id].pr[i],tipTitle:i=>i===52?'Nu (start van het spel)':(52-i)+' weken geleden',
+ xlab:(i,nw)=>i%13===0?(nw?['−12 mnd','−9','−6','−3','nu']:['12 mnd geleden','9 mnd','6 mnd','3 mnd','nu'])[i/13]:null});
+
+// ---------- nieuws ----------
+const SRC={Officieel:'s-off',Nieuwsmedia:'s-med',Gerucht:'s-rum',Influencer:'s-inf','Privébericht':'s-dm',Beurs:'s-beurs',Marktoverzicht:'s-beurs'};
+function newsHtml(M,s,extra){
+ return M.N[s].items.map(m=>`<div class="news flash"><div class="k">${esc(m.k)} · stap ${s}<span class="src ${SRC[m.src]||''}">Bron: ${esc(m.src)}</span></div><h3>${esc(m.t)}</h3><p>${esc(m.x)}</p>
+  ${m.flags?`<div class="flags"><b>Alarmsignalen die je had kunnen zien:</b><ul><li>Gegarandeerde winst (+1000%) bestaat niet.</li><li>Tijdsdruk: "alleen vandaag, nog 3 plaatsen vrij".</li><li>Een onbekende afzender in een privébericht.</li><li>Een verplicht minimumbedrag.</li><li>Je kon je munten niet meer verkopen.</li></ul></div>`:''}</div>`).join('')+
+ (extra||[]).map(e=>`<div class="news extra"><div class="k">📣 Extra marktbericht van je leerkracht</div><h3>${esc(e)}</h3></div>`).join('')}
+function coinCard(c,M,s,inner){const p=M.P[s][c.id],rs=M.R[s][c.id],t=(p/c.start-1)*100;
+ return `<div class="card coin" style="--c:var(--${c.id})"><h3>${c.name} <span class="tag">${c.id}</span></h3><span class="risk">${c.risk}</span>
+ <div class="px num"><span class="p">${eur(p)}</span><span>Stap: <b class="${cls(rs)}">${arrow(rs)}${pc(rs)}</b></span><span>Totaal: <b class="${cls(t)}">${arrow(t)}${pc(t)}</b></span></div>${inner||''}</div>`}
+function histCard(c){const h=HIST[c.id];
+ return `<div class="card coin" style="--c:var(--${c.id})"><h3>${c.name} <span class="tag">${c.id}</span></h3><span class="risk">${c.risk}</span><p class="note" style="margin:8px 0 0">${c.desc}</p>
+ <div class="hs num"><span>Koers nu</span><b>${eur(c.start)}</b><span>Een jaar geleden</span><b>${eur(h.pr[0])}</b><span>Hoogste koers</span><b>${eur(h.hi)}</b><span>Laagste koers</span><b>${eur(h.lo)}</b>
+ <span>Grootste daling in één week</span><b class="down">${pc(h.drop)}</b><span>Over het hele jaar</span><b class="${cls(h.year)}">${arrow(h.year)}${pc(h.year)}</b></div></div>`}
+const stepHead=(s,left)=>`<div class="gh"><div>${left}</div><div class="row">${pillHtml()}<div class="stepbox"><small>${s?'Stap':'Voorbereiding'}</small><b class="num">${s?`${s}<span>/${STEPS}</span>`:'<span style="font-size:.7em;color:var(--ink)">Verkenning</span>'}</b></div></div></div><div class="progress"><i style="width:${s/STEPS*100}%"></i></div>`;
+const exploreIntro=`<div class="news"><div class="k">🔍 Marktverkenning<span class="src s-beurs">Bron: Beurs</span></div><h3>Zo deden de drie munten het voorbije jaar</h3><p>Bekijk de grafiek en vergelijk de munten. Welke munt schommelt sterk, welke blijft rustig? Waar kon je veel winnen, en waar veel verliezen?</p></div>`;
+
+// ---------- startscherm ----------
+function home(){stopStreams();clearInterval(moonTimer);top('Kies je rol om een spelsessie te starten of deel te nemen',NET.on?'Klasmodus':'Klasmodus · offline');
+ const st=store.get(KL),te=store.get(KS);
+ $('#app').innerHTML=`<div class="hero">${pillHtml()}<h1>Handelen in crypto</h1><p>Start met <b>€ 10.000,00</b> kapitaal, reageer op elke nieuwsflits met meerdere aan- en verkopen per stap en verzilver maximale winst vóór de verplichte slotverkoop in <b>Stap 20</b>.</p></div>
+ ${st||te?`<div class="card solo" style="margin:0 auto 30px"><div><h2>Verder spelen</h2><p>Je spel op dit toestel is bewaard.</p></div><div class="row">
+  ${te?`<button class="btn amber" id="cT">Bord: sessie ${esc(te.code)}, ${te.step?'stap '+te.step:'verkenning'}</button>`:''}
+  ${st?`<button class="btn blue" id="cS">${st.solo?'Solo-oefening':esc(st.team)}, ${st.step?'stap '+st.step:'verkenning'}</button>`:''}</div></div>`:''}
+ <div class="g2">
+  <form class="card" id="tf"><div class="chead"><div class="ico a"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 10h18M9 20h6M12 16v4"/></svg></div><span class="badge b-amber b-up">Digibord &amp; regie</span></div>
+   <h2>Leerkracht: Nieuwe Spelsessie</h2><p class="lead">Beheer centraal het tempo van de klas. Leerlingen kunnen niet voorlopen en jij ziet live wie zijn keuze heeft bevestigd.</p>
+   <div class="fields"><label><span class="lb">Marktscenario</span><select class="f" id="tsc">${SK.map(k=>`<option value="${k}">${SCEN[k].ic} ${SCEN[k].name}</option>`).join('')}</select></label>
+   <div><span class="lb">Sessiecode</span><p class="note" style="margin:6px 0 0">Wordt automatisch gemaakt en verschijnt groot op het bord.</p></div></div>
+   <button class="btn amber wide">Start Nieuwe Klas-Sessie →</button><p class="err" id="te"></p></form>
+  <form class="card" id="jf"><div class="chead"><div class="ico b"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg></div><span class="badge b-blue b-up">Leerlingenlaptop</span></div>
+   <h2>Leerling / Verkoopteam: Deelnemen</h2><p class="lead">Voer de sessiecode van het digibord en je teamnaam in. ${NET.on?'Je scherm schakelt automatisch mee met de leerkracht.':'Je gaat naar de volgende stap met de stapcode op het bord.'}</p>
+   <div class="fields"><label><span class="lb">Sessiecode</span><input class="f code mono" id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="BIJV. K7MP"></label>
+   <label><span class="lb">Teamnaam / leerling</span><input class="f" id="jt" maxlength="30" autocomplete="off" placeholder="Bijv. Team Alpha"></label></div>
+   <button class="btn blue wide">Deelnemen aan Spel →</button><p class="err" id="je"></p></form>
+ </div>
+ <div class="card solo"><div><h2>Zelfstandig oefenen</h2><p>Speel alle 20 stappen alleen, in je eigen tempo.</p></div><div class="row"><select class="f" id="osc" aria-label="Marktscenario voor solo" style="width:auto">${SK.map(k=>`<option value="${k}">${SCEN[k].ic} ${SCEN[k].name}</option>`).join('')}</select><button class="btn ghost" id="mO">Solo starten →</button></div></div>`;
+ $('#tf').onsubmit=e=>{e.preventDefault();teacherCreate($('#tsc').value)};
+ $('#jf').onsubmit=e=>{e.preventDefault();studentJoin()};
+ $('#mO').onclick=()=>startStudent({code:newCode($('#osc').value),team:'Solo',solo:true,online:false},0);
+ if(te)$('#cT').onclick=()=>teacher(te);if(st)$('#cS').onclick=()=>student(st);
+}
+
+// ---------- leerkracht ----------
+async function teacherCreate(sk){
+ const old=store.get(KS);
+ const go=async()=>{let code=newCode(sk);
+  if(NET.on){try{for(let i=0;i<5;i++){const ex=await fb('GET',SP(code)+'/created');if(ex===null)break;code=newCode(sk)}
+   await fb('PUT',SP(code),{created:Date.now(),live:{step:0}})}catch(e){$('#te').textContent='Geen verbinding met de klasserver. Probeer opnieuw of herlaad de pagina.';return}}
+  const t={code,step:0,extra:{},results:[],online:NET.on};store.set(KS,t);teacher(t)};
+ if(old&&old.step<STEPS)modal('Lopende sessie vervangen?',`<p>Sessie <b>${esc(old.code)}</b> loopt nog. Een nieuwe sessie vervangt die op dit toestel.</p>`,[['Annuleren','ghost'],['Nieuwe sessie','amber',go]]);else go();
+}
+let TEAMS={};
+function teacher(t){stopStreams();clearInterval(moonTimer);TEAMS={};
+ const M=buildMarket(t.code),s=t.step,save=()=>store.set(KS,t),live=t.online&&NET.on;const ex=t.extra[s]||[];
+ top('Digibord · sessie '+t.code,'Leerkracht',`<button class="btn ghost sm" id="hm">Startscherm</button><button class="btn ghost sm" id="ns">Nieuwe sessie</button>`);
+ const joinBox=`<h2>Meedoen</h2><p class="lead" style="margin:0">Leerlingen kiezen <b>Deelnemen</b> en vullen code <b class="mono">${esc(t.code)}</b> in.${live?' Hun scherm volgt jouw stappen automatisch.':''}</p>`;
+ const side=s===STEPS?`<h2>Spel afgelopen</h2><p class="lead" style="margin:0">Alle munten zijn verkocht tegen de slotkoers. Het klassement staat hieronder.</p>`
+  :s===0?joinBox
+  :live?joinBox+`<p class="note" style="margin:10px 0 0">Reservecode bij wifiproblemen: <b class="mono" style="color:var(--ink);font-size:18px">${stepCode(t.code,s)}</b></p>`
+  :`<div class="note" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Stapcode voor stap ${s}</div><div class="big mono" style="font-size:clamp(48px,7vw,84px);color:var(--amberT)">${stepCode(t.code,s)}</div><p class="note" style="margin:8px 0 0">Leerlingen tikken deze code in om stap ${s} te openen.</p>`;
+ const regie=s===STEPS?`<h2>Eindklassement</h2><div id="teams"></div>
+   <details ${live?'':'open'}><summary>${live?'Team zonder verbinding? Voer de eindcode in':'Voer per team de eindcode in'}</summary>
+   <form id="rf" style="display:grid;gap:8px;margin-top:10px"><input class="f" id="rt" placeholder="Teamnaam" maxlength="30"><input class="f code mono" id="rc" placeholder="Eindcode, bv. 7KQ-4MX2" maxlength="9"><button class="btn amber">Toevoegen</button></form><p class="err" id="re"></p></details>`
+  :`<h2>${s===0?'Aangemelde teams':'Live klasstatus'}</h2><div id="teams">${live?'<p class="note">Nog geen teams. Ze verschijnen hier zodra ze deelnemen.</p>':'<p class="note">Zonder verbinding is er geen live status. Laat teams die klaar zijn hun hand opsteken.</p>'}</div>
+   ${s===M.moon?'<p class="note">In deze stap krijgen de teams een privébericht. Het aanbod loopt 2 minuten.</p>':''}
+   <button class="btn amber wide" id="nx" style="margin-top:14px">${s===0?'Start de handel (stap 1) →':`Volgende stap vrijgeven (stap ${s+1}) →`}</button>
+   ${s>0?`<h2 style="margin-top:24px;font-size:20px">Extra marktbericht</h2><form id="xf" class="row"><input class="f" id="xi" maxlength="160" placeholder="Bijv. Gerucht: grote bank wil NovaChain kopen" style="flex:1 1 220px"><button class="btn ghost">Versturen</button></form>
+   <p class="note">${live?'Verschijnt op het bord én op alle toestellen. De koersen veranderen niet.':'Verschijnt op het bord. De koersen veranderen niet.'}</p>`:''}`;
+ $('#app').innerHTML=stepHead(s,`<div class="note" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">Sessiecode</div><div class="big mono" style="font-size:clamp(44px,7vw,80px)">${esc(t.code)}</div>`)+
+ `<div class="two" style="margin-top:0"><div>${s===0?exploreIntro:newsHtml(M,s,ex)}<div id="moonStat"></div></div><div class="card">${side}</div></div>
+ <div class="g3" style="margin-top:4px">${COINS.map(c=>s===0?histCard(c):coinCard(c,M,s)).join('')}</div>
+ <div class="two">${chartBlock(s===0?'Koersverloop van het voorbije jaar':'')}<div class="card">${regie}</div></div>
+ ${s===STEPS?`<div class="card" style="margin-top:16px" id="rank"></div>`:''}`;
+ if(s===0)mountHist();else mountChart(M,s);
+ $('#hm').onclick=home;$('#ns').onclick=()=>teacherCreate(M.sk);
+ let rank=()=>{};
+ const act=()=>Object.values(TEAMS).filter(Boolean),ready=()=>act().filter(x=>x.ready===s).length;
+ function moonStat(){const el=$('#moonStat');if(!el||!live||!M.moon||s!==M.moon+1)return;const n=act().length,b=act().filter(x=>x.moon>0);
+  el.innerHTML=n?`<div class="news extra"><div class="k">🌙 MoonToken in deze klas</div><h3>${b.length} van ${n} teams trapten erin, samen ${eur(b.reduce((t,x)=>t+x.moon,0))} kwijt.</h3></div>`:''}
+ function renderTeams(){moonStat();const el=$('#teams');if(!el||!live)return;
+  if(s===STEPS){rank();return}
+  const L=Object.entries(TEAMS).filter(([,v])=>v).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+  el.innerHTML=L.length?`<div class="row" style="justify-content:space-between"><b class="num">${s===0?L.length+' teams aangemeld':ready()+' van '+L.length+' teams klaar'}</b></div><div class="teams">${L.map(([k,v])=>`<div class="team"><b>${esc(v.name)}</b>${s===0?'<span class="badge b-blue">👋 Aangemeld</span>':v.ready===s?'<span class="badge b-green">✅ Klaar</span>':'<span class="badge b-amber">⏳ Aan het handelen</span>'}<button class="x" data-k="${esc(k)}" aria-label="Team ${esc(v.name)} verwijderen" title="Verwijderen">×</button></div>`).join('')}</div>`:'<p class="note">Nog geen teams. Ze verschijnen hier zodra ze deelnemen.</p>';
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>modal('Team verwijderen?',`<p>Verwijder <b>${esc(TEAMS[b.dataset.k].name)}</b> uit de lijst, bijvoorbeeld een dubbele aanmelding.</p>`,[['Annuleren','ghost'],['Verwijderen','red',()=>fb('DELETE',SP(t.code)+'/teams/'+b.dataset.k).catch(()=>{})]]))}
+ if(live)listen(SP(t.code)+'/teams',v=>{TEAMS=v||{};renderTeams()});
+ if(s<STEPS){
+  function advance(){t.step++;save();if(t.online)fb('PATCH',SP(t.code)+'/live',{step:t.step}).catch(()=>modal('Geen verbinding','<p>De nieuwe stap kon niet naar de toestellen gestuurd worden. Leerlingen kunnen verder met de reservecode op het bord.</p>',[['OK','amber']]));teacher(t)}
+  $('#nx').onclick=()=>{if(s===0){advance();return}const n=act().length,k=ready();
+   const msg=s===STEPS-1?'<p>In stap 20 worden alle munten verkocht tegen de slotkoers. Daarna kan niemand nog handelen.</p>':'';
+   const warn=live&&n&&k<n?`<p><b>${n-k} van ${n} teams</b> hebben hun keuze nog niet bevestigd. Wie nog niet klaar is, kan in deze stap niet meer handelen.</p>`:(!live?'<p>Zijn alle teams klaar?</p>':'');
+   if(!msg&&!warn){advance();return}
+   modal(s===STEPS-1?'Slotverkoop starten?':'Nog niet iedereen is klaar',msg+warn,[['Nog even wachten','ghost'],['Toch vrijgeven','amber',advance]])};
+  if($('#xf'))$('#xf').onsubmit=e=>{e.preventDefault();const v=$('#xi').value.trim();if(!v)return;(t.extra[s]=t.extra[s]||[]).push(v);save();if(t.online)fb('POST',SP(t.code)+'/live/msgs',{s,text:v}).catch(()=>{});teacher(t)};
+ }else{
+  rank=function(){const all=[];act().forEach(v=>{if(typeof v.final==='number')all.push({team:v.name,v:v.final})});
+   t.results.forEach(r=>{if(!all.some(a=>normTeam(a.team)===normTeam(r.team)))all.push(r)});
+   const L=all.sort((a,b)=>b.v-a.v),top3=[L[1],L[0],L[2]];
+   if(live){const wait=act().filter(v=>typeof v.final!=='number');$('#teams').innerHTML=`<p class="note" style="margin-top:0">${L.length} resultaten binnen${wait.length?`, wacht nog op: ${wait.map(w=>esc(w.name)).join(', ')}`:'.'}</p>`}
+   const row=(lbl,v,c)=>`<tr class="${c||''}"><td></td><td>${lbl}</td><td class="r num">${eur(v)}</td><td class="r num ${cls(v-START_CASH)}">${eur(v-START_CASH)} (${pc((v/START_CASH-1)*100)})</td></tr>`;
+   $('#rank').innerHTML=`<h2>Klassement</h2>${L.length?`<div class="podium">${top3.map((e,i)=>{const pl=[2,1,3][i];return `<div class="p${pl}">${e?`<div class="pl">${pl}</div><b>${esc(e.team)}</b><span class="num">${eur(e.v)}</span><br><span class="num ${cls(e.v-START_CASH)}">${pc((e.v/START_CASH-1)*100)}</span>`:''}</div>`}).join('')}</div>`:'<p class="note">Nog geen resultaten.</p>'}
+   <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th class="r">Eindsaldo</th><th class="r">Winst / verlies</th></tr></thead><tbody>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.team)}</td><td class="r num">${eur(e.v)}</td><td class="r num ${cls(e.v-START_CASH)}">${eur(e.v-START_CASH)} (${pc((e.v/START_CASH-1)*100)})</td></tr>`).join('')}
+   <tr class="sep"><td colspan="4">Ter vergelijking</td></tr>${row('Niets gedaan (alles cash gehouden)',M.bench.niets,'ref')}${row('Gespreid gekocht in stap 1 en vastgehouden',M.bench.spread,'ref')}</tbody></table></div>`};
+  rank();
+  $('#rf').onsubmit=e=>{e.preventDefault();const team=$('#rt').value.trim(),v=readEnd(t.code,team,$('#rc').value);
+   if(!team){$('#re').textContent='Vul een teamnaam in.';return}if(v===null){$('#re').textContent='Deze eindcode klopt niet bij die teamnaam. Controleer de schrijfwijze.';return}
+   t.results=t.results.filter(x=>normTeam(x.team)!==normTeam(team));t.results.push({team,v});save();$('#re').textContent='';$('#rt').value='';$('#rc').value='';rank()};
+ }
+}
+
+// ---------- leerling ----------
+async function studentJoin(){const code=clean($('#jc').value),team=$('#jt').value.trim(),err=$('#je');
+ if(code.length!==4||[...code].some(c=>!AL.includes(c))){err.textContent='Die code bestaat niet. Codes bevatten geen O, I, 0 of 1.';return}
+ if(!team){err.textContent='Kies een teamnaam.';return}
+ const old=store.get(KL);
+ if(old&&old.code===code&&normTeam(old.team)===normTeam(team)&&!old.solo){student(old);return}
+ if(!NET.on){startStudent({code,team,solo:false,online:false},0);return}
+ err.textContent='Verbinden…';
+ try{const ses=await fb('GET',SP(code));
+  if(!ses){err.textContent='Sessie niet gevonden. Kijk de code op het bord na.';return}
+  const step=(ses.live&&ses.live.step)||0;if(step>=STEPS){err.textContent='Deze sessie is al afgelopen.';return}
+  const k=teamKey(team),ex=ses.teams&&ses.teams[k];
+  if(ex&&ex.dev!==DEV){err.textContent='Die teamnaam is al bezet. Kies een andere naam.';return}
+  await fb('PUT',SP(code)+'/teams/'+k,{name:team,dev:DEV,ready:-1,value:START_CASH});
+  startStudent({code,team,key:k,solo:false,online:true},step);
+ }catch(e){err.textContent='Geen verbinding met de klasserver. Probeer opnieuw.'}}
+function startStudent(o,step){const st={...o,step,cash:START_CASH,u:{SFC:0,NVC:0,RKM:0},log:[],locked:false,msgs:{}};store.set(KL,st);student(st)}
+function parseAmt(v){v=String(v).replace(/[€\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN}
+let moonTimer=null;
+function student(st){stopStreams();clearInterval(moonTimer);
+ const M=buildMarket(st.code),s=st.step,P=M.P[Math.max(1,s)],save=()=>store.set(KL,st),live=st.online&&NET.on;
+ const push=d=>{if(live&&st.key)fb('PATCH',SP(st.code)+'/teams/'+st.key,d).catch(()=>{})};
+ // MoonToken: bedrog komt uit in de stap na het aanbod
+ if(st.moonBuy&&s>M.moon&&!st.moonLost){st.moonLost=true;st.log.push({s:M.moon+1,t:'Verlies: oplichting',c:'MOON',u:st.moonBuy/0.5,p:0,a:st.moonBuy,f:0});save()}
+ if(s===STEPS&&!st.done){COINS.forEach(c=>{const u=st.u[c.id];if(u>1e-9){const g=u*P[c.id],f=r2(g*FEE),a=r2(g-f);st.cash=r2(st.cash+a);st.log.push({s,t:'Slotverkoop',c:c.id,u,p:P[c.id],a,f});st.u[c.id]=0}});st.done=true;save()}
+ if(s===STEPS)push({final:r2(st.cash),ready:STEPS,value:r2(st.cash)});
+ const moonVal=st.moonBuy&&!st.moonLost?st.moonBuy:0;
+ const coinVal=()=>COINS.reduce((t,c)=>t+st.u[c.id]*P[c.id],0);
+ const cv=coinVal()+moonVal,tot=st.cash+cv,gain=tot-START_CASH;
+ // MoonToken-aanbod
+ let offer=s===M.moon&&!st.moonDone;
+ if(offer&&!st.moonDeadline){st.moonDeadline=Date.now()+MOON_MS;save()}
+ if(offer&&Date.now()>st.moonDeadline){st.moonDone='verlopen';save();offer=false}
+ const locked=st.locked||s===STEPS||s===0;
+ top(st.solo?'Solo-oefening':st.team+' · sessie '+st.code,st.solo?'Solo':'Leerling',`<button class="btn ghost sm" id="hm">Startscherm</button>`);
+ const kpis=`<div class="kpis num"><div><small>Beschikbaar cash</small><b>${eur(st.cash)}</b></div><div><small>Waarde cryptomunten</small><b>${eur(cv)}</b></div><div><small>Totale portefeuille</small><b>${eur(tot)}</b></div><div><small>Totale winst / verlies</small><b class="${cls(gain)}">${eur(gain)}</b> <small class="${cls(gain)}" style="display:inline">${arrow(gain)}${pc(gain/START_CASH*100)}</small></div></div>`;
+ const head=stepHead(s,`<h2 style="margin:0">${st.solo?'Solo-oefening':esc(st.team)}</h2><span class="note">Sessie <span class="mono">${esc(st.code)}</span></span>`);
+ const codeBox=(n)=>st.solo?`<button class="btn blue" id="sn">${n===1?'Start de handel →':'Naar stap '+n+' →'}</button>`
+   :live?`<p class="note" style="margin:0 0 10px">Wacht even. Je scherm gaat automatisch naar ${n===1?'de eerste handelsronde':'stap '+n} zodra je leerkracht die vrijgeeft.</p><button class="btn ghost sm" id="rf">🔄 Vernieuw stap</button>
+     <details><summary>Werkt de wifi niet? Vul de reservecode van het bord in</summary>${codeForm()}</details>`
+   :`<p class="note" style="margin:0 0 10px">Wacht tot je leerkracht ${n===1?'de handel start':'de volgende stap vrijgeeft'} en tik dan de stapcode van het bord in.</p>${codeForm()}`;
+ if(s===0){
+  $('#app').innerHTML=head+exploreIntro+kpis+`<div class="g3">${COINS.map(histCard).join('')}</div>
+  <div class="lock"><h2 style="font-size:20px">Klaar om te handelen?</h2>${codeBox(1)}</div><div class="two" style="grid-template-columns:minmax(0,1fr)">${chartBlock('Koersverloop van het voorbije jaar')}</div>`;
+  mountHist();
+ }else{
+ $('#app').innerHTML=`<div id="moonbar"></div>`+head+`<div id="newsbox">${newsHtml(M,s,st.msgs[s])}</div>`+kpis+
+ (s===STEPS?endHtml(st,tot,M):'')+
+ `<div class="g3">${COINS.map(c=>{const hv=st.u[c.id]*P[c.id];return coinCard(c,M,s,`<p class="note" style="margin:0 0 8px">${c.desc}</p><div class="hold num">In bezit: ${units(st.u[c.id])} ${c.id} = <b>${eur(hv)}</b></div>`+(locked?'':`<div class="trade"><input class="f num" inputmode="decimal" id="a-${c.id}" placeholder="Bedrag in €" aria-label="Bedrag in euro voor ${c.name}">
+   <div class="qb"><span class="lbl">Kopen</span>${[25,50,100].map(q=>`<button class="btn ghost sm" data-q="b" data-c="${c.id}" data-p="${q}">${q===100?'MAX':q+'%'}</button>`).join('')}<button class="btn green sm" data-x="b" data-c="${c.id}">Koop €</button></div>
+   <div class="qb"><span class="lbl">Verkopen</span>${[25,50,100].map(q=>`<button class="btn ghost sm" data-q="s" data-c="${c.id}" data-p="${q}" ${hv<.005?'disabled':''}>${q}%</button>`).join('')}<button class="btn red sm" data-x="s" data-c="${c.id}" ${hv<.005?'disabled':''}>Verkoop €</button></div>
+   <p class="err" id="e-${c.id}" style="font-size:14px;min-height:0;margin:0"></p><p class="note" style="margin:0;font-size:13px">Transactiekosten: 0,5% per aan- of verkoop.</p></div>`))}).join('')}
+  ${moonVal?`<div class="card coin" style="--c:#a855f7"><h3>MoonToken <span class="tag">MOON</span></h3><span class="risk">Presale</span><div class="px num"><span class="p">Koers volgt</span><span>Ingelegd: <b>${eur(moonVal)}</b></span></div>
+   <div class="hold num">In bezit: ${units(moonVal/0.5)} MOON</div><button class="btn ghost sm" disabled style="width:100%">Verkopen niet mogelijk tijdens presale</button></div>`:''}</div>
+ ${s<STEPS?(st.locked?`<div class="lock"><h2 style="font-size:20px">✅ Je keuze voor stap ${s} is bevestigd</h2>${codeBox(s+1)}</div>`
+  :`<div class="row" style="margin:18px 0"><button class="btn blue" id="ok" style="min-height:54px" ${offer?'disabled':''}>Beslissing bevestigen · klaar voor volgende stap</button><span class="note">${offer?'Beantwoord eerst het privébericht.':'Niets kopen of verkopen (HODL) mag ook.'}</span>${live?'<button class="btn ghost sm" id="rf">🔄 Vernieuw stap</button>':''}</div>`):''}
+ <div class="two" style="grid-template-columns:minmax(0,1fr)">${chartBlock()}<div class="card"><h2>Transactielogboek</h2>${st.log.length?`<div class="scroll"><table><thead><tr><th>Stap</th><th>Actie</th><th class="r">Aantal</th><th class="r">Koers</th><th class="r">Bedrag</th><th class="r">Kosten</th></tr></thead><tbody>${[...st.log].reverse().map(l=>`<tr><td>${l.s}</td><td style="white-space:nowrap">${l.t} ${l.c}</td><td class="r num">${units(l.u)}</td><td class="r num">${l.c==='MOON'?(l.p?eur(l.p):'—'):eur(l.p)}</td><td class="r num">${eur(l.a)}</td><td class="r num">${eur(l.f||0)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Totaal betaalde transactiekosten: <b class="num" style="color:var(--ink)">${eur(st.log.reduce((t,l)=>t+(l.f||0),0))}</b></p>`:'<p class="note">Nog geen transacties.</p>'}
+  ${s===STEPS?'<button class="btn ghost sm" id="again" style="margin-top:12px">Opnieuw spelen</button>':''}</div></div>`;
+ mountChart(M,s);
+ }
+ $('#hm').onclick=home;
+ if($('#again'))$('#again').onclick=()=>{store.del(KL);home()};
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,q=+b.dataset.p/100;
+  const v=b.dataset.q==='b'?Math.floor(st.cash*q*100)/100:Math.floor(st.u[c]*P[c]*q*100)/100;$('#a-'+c).value=v.toFixed(2).replace('.',',');$('#e-'+c).textContent=''});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,amt=parseAmt($('#a-'+c).value),err=$('#e-'+c);
+  if(!(amt>0)){err.textContent='Vul eerst een bedrag in of kies een snelknop.';return}
+  if(b.dataset.x==='b'){if(amt>st.cash+.005){err.textContent='Zoveel cash heb je niet.';return}
+   const a=r2(Math.min(amt,st.cash)),f=r2(a*FEE),u=(a-f)/P[c];st.u[c]+=u;st.cash=r2(st.cash-a);st.log.push({s,t:'Koop',c,u,p:P[c],a,f})}
+  else{const val=st.u[c]*P[c];if(amt>val+.005){err.textContent='Zoveel '+c+' heb je niet.';return}
+   let u,g;if(amt>=val-.005){u=st.u[c];g=val;st.u[c]=0}else{g=amt;u=g/P[c];st.u[c]-=u}const f=r2(g*FEE),a=r2(g-f);st.cash=r2(st.cash+a);st.log.push({s,t:'Verkoop',c,u,p:P[c],a,f})}
+  save();student(st)});
+ if($('#ok'))$('#ok').onclick=()=>{st.locked=true;save();push({ready:s,value:r2(tval())});student(st)};
+ const tval=()=>st.cash+coinVal()+(st.moonBuy&&!st.moonLost?st.moonBuy:0);
+ const next=to=>{st.step=to;st.locked=false;save();student(st);scrollTo(0,0)};
+ if($('#sn'))$('#sn').onclick=()=>next(s+1);
+ if($('#cf'))$('#cf').onsubmit=e=>{e.preventDefault();const v=clean($('#ci').value);for(let n=s+1;n<=STEPS;n++)if(stepCode(st.code,n)===v){next(n);return}$('#ce').textContent='Die stapcode klopt niet. Kijk goed naar het bord.'};
+ function onLive(lv){if(!lv)return;const msgs={};Object.values(lv.msgs||{}).forEach(m=>{if(m&&m.s)(msgs[m.s]=msgs[m.s]||[]).push(m.text)});
+  const changed=JSON.stringify(msgs[s]||[])!==JSON.stringify(st.msgs[s]||[]);st.msgs=msgs;save();
+  if(lv.step>st.step){next(Math.min(lv.step,STEPS));return}
+  if(changed&&$('#newsbox'))$('#newsbox').innerHTML=newsHtml(M,s,st.msgs[s])}
+ if(live&&s<STEPS){listen(SP(st.code)+'/live',onLive);
+  if($('#rf'))$('#rf').onclick=async()=>{$('#rf').textContent='⏳ Bezig…';try{onLive(await fb('GET',SP(st.code)+'/live'));$('#rf')&&($('#rf').textContent='🔄 Vernieuw stap')}catch(e){$('#rf').textContent='Geen verbinding'}}}
+ if(offer)moonUI(st,P,save,push,()=>student(st));
+}
+
+// ---------- MoonToken: privébericht ----------
+function moonUI(st,P,save,push,rerender){
+ const ov=$('#moonov'),bar=$('#moonbar');
+ const sellable=COINS.reduce((t,c)=>t+st.u[c.id]*P[c.id]*(1-FEE),0),afford=st.cash+sellable>=MOON_MIN;
+ const left=()=>Math.max(0,st.moonDeadline-Date.now()),fmt=ms=>{const sec=Math.ceil(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+ const close=()=>{ov.classList.remove('open');ov.innerHTML=''};
+ const decide=v=>{st.moonDone=v;st.moonMin=false;save();close();clearInterval(moonTimer);rerender()};
+ function showBar(){close();bar.innerHTML=`<div class="moonbar"><span>🚀 MoonToken-aanbod verloopt over <b class="num" id="cd2">${fmt(left())}</b></span><button class="btn sm" id="mb">Terug naar aanbod</button></div>`;
+  $('#mb').onclick=()=>{st.moonMin=false;save();bar.innerHTML='';showDm()}}
+ function showDm(form){bar.innerHTML='';
+  ov.innerHTML=`<div class="dm" role="dialog" aria-modal="true" aria-label="Privébericht"><div class="dmh"><span class="av">CK</span><div><b>CryptoKing_88 <span class="vf" title="Geverifieerd">✔</span></b><small>Privébericht · nu</small></div></div>
+   <div class="bubble"><p>🚀🚀 <b>Exclusieve presale van MoonToken!</b></p><p>Gegarandeerd <b>+1000%</b> binnen 24 uur. Alleen vandaag, nog <b>3 plaatsen</b> vrij. Wie nu instapt, is binnen. 💰💰</p><p>Minimale instap: <b>€ 500</b>. Geen maximum.</p></div>
+   <div class="cd">⏱ Aanbod verloopt over <b class="num" id="cd">${fmt(left())}</b></div>
+   ${!afford?`<p class="note">Je hebt minder dan € 500 aan cash en munten samen.</p><div class="dmact"><button class="btn" disabled>Je hebt niet genoeg om mee te doen</button><button class="btn ghost" id="mn">Bericht sluiten</button></div>`
+   :form?`<label><span class="lb">Hoeveel wil je inleggen?</span><input class="f num" inputmode="decimal" id="ma" value="500"></label><p class="note" style="margin:6px 0 0">Beschikbaar cash: <b class="num" style="color:var(--ink)">${eur(st.cash)}</b></p><p class="err" id="me"></p>
+     <div class="dmact"><button class="btn green" id="mok">Bevestig aankoop</button><button class="btn ghost" id="msell">Eerst munten verkopen</button><button class="btn ghost" id="mback">Terug</button></div>`
+   :`<div class="dmact"><button class="btn green" id="myes">Ja, ik doe mee</button><button class="btn ghost" id="msell">Eerst munten verkopen</button><button class="btn ghost" id="mn">Nee, bedankt</button></div>`}</div>`;
+  ov.classList.add('open');
+  const on=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
+  on('mn',()=>decide('nee'));on('myes',()=>showDm(true));on('mback',()=>showDm(false));
+  on('msell',()=>{st.moonMin=true;save();showBar()});
+  on('mok',()=>{const a=r2(parseAmt($('#ma').value)),er=$('#me');
+   if(!(a>=MOON_MIN)){er.textContent='Het minimum is € 500.';return}
+   if(a>st.cash+.005){er.textContent=st.cash<MOON_MIN?'Je hebt te weinig cash. Kies "Eerst munten verkopen".':'Zoveel cash heb je niet. Verkoop eerst munten of kies een kleiner bedrag.';return}
+   st.cash=r2(st.cash-a);st.moonBuy=a;st.log.push({s:st.step,t:'Koop',c:'MOON',u:a/0.5,p:0.5,a,f:0});push({moon:a});decide('ja')});
+  $('#ma')&&$('#ma').focus()}
+ if(st.moonMin)showBar();else showDm(false);
+ moonTimer=setInterval(()=>{const l=left();['cd','cd2'].forEach(id=>{const e=$('#'+id);if(e)e.textContent=fmt(l)});if(l<=0){decide('verlopen')}},500);
+}
+
+const codeForm=()=>`<form id="cf" class="row" style="margin-top:10px"><input class="f code mono" id="ci" maxlength="3" autocomplete="off" placeholder="CODE" style="max-width:170px"><button class="btn blue">Openen</button></form><p class="err" id="ce"></p>`;
+function endHtml(st,tot,M){const g=tot-START_CASH,b=M.bench;
+ const row=(lbl,v,me)=>`<tr${me?' class="me"':''}><td>${lbl}</td><td class="r num">${eur(v)}</td><td class="r num ${cls(v-START_CASH)}">${pc((v/START_CASH-1)*100)}</td></tr>`;
+ return `<div class="card" style="margin-bottom:16px;border-color:#3730a3;background:linear-gradient(135deg,#1e1b4b,#0f172a)"><div class="note" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Eindresultaat na verplichte verkoop</div>
+ <div class="big num" style="font-size:clamp(36px,6vw,60px);letter-spacing:0;margin:6px 0">${eur(tot)} <span class="${cls(g)}" style="font-size:.4em">${arrow(g)}${pc(g/START_CASH*100)}</span></div>
+ <div class="scroll" style="margin:10px 0"><table class="bench"><tbody>${row(st.solo?'Jouw resultaat':'Jullie resultaat',tot,true)}${row('Niets gedaan (alles cash gehouden)',b.niets)}${row('Gespreid gekocht in stap 1 en vastgehouden',b.spread)}</tbody></table></div>
+ ${st.solo?`<p class="note" style="margin:0">${tot>Math.max(b.niets,b.spread)?'Je deed het beter dan niets doen én beter dan gespreid vasthouden.':tot>b.niets?'Je maakte winst, maar rustig gespreid vasthouden had meer opgeleverd.':'Niets doen had hier meer opgeleverd.'} Elk solospel heeft andere koersen en een andere volgorde van het nieuws.</p>`
+ :st.online&&NET.on?`<p class="note" style="margin:0">Je resultaat staat in het klassement op het bord. Werkte de wifi niet? Geef dan deze eindcode aan je leerkracht: <b class="mono" style="color:var(--ink)">${endCode(st.code,st.team,tot)}</b></p>`
+ :`<p class="note" style="margin:0 0 4px">Geef deze eindcode aan je leerkracht:</p><div class="big mono" style="font-size:clamp(28px,5vw,44px)">${endCode(st.code,st.team,tot)}</div>`}</div>`}
+
+// ---------- opstarten ----------
+(async()=>{NET.on=await ping();NET.live=NET.on;home()})();
+}
+</script>
+</body>
+</html>
